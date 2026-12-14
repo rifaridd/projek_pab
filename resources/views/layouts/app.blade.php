@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ config('app.name', 'Lumière Dining') }}</title>
@@ -61,21 +61,25 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
                         <span>Dashboard</span>
                     </a>
-                    <a 
-                        href="{{ route('reservasi.index') }}" 
-                        class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-150 {{ Request::routeIs('reservasi.*') ? 'bg-[#C8882A] text-white shadow-md' : 'text-[#D4C9BB] hover:bg-[#FAF7F2]/5 hover:text-white' }}"
-                    >
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                        <span>Reservasi Meja</span>
-                    </a>
-                    <a 
-                        href="{{ route('pesan.index') }}" 
-                        class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-150 {{ Request::routeIs('pesan.*') ? 'bg-[#C8882A] text-white shadow-md' : 'text-[#D4C9BB] hover:bg-[#FAF7F2]/5 hover:text-white' }}"
-                    >
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                        <span class="flex-1">Pesan Makanan</span>
-                        <span id="cart-badge-count" class="bg-[#C8882A] text-white text-[10px] font-bold px-2 py-0.5 rounded-full border border-white/20" style="display: none;">0</span>
-                    </a>
+
+                    @if (Auth::user()->role !== 'admin')
+                        <a 
+                            href="{{ route('reservasi.index') }}" 
+                            class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-150 {{ Request::routeIs('reservasi.*') ? 'bg-[#C8882A] text-white shadow-md' : 'text-[#D4C9BB] hover:bg-[#FAF7F2]/5 hover:text-white' }}"
+                        >
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            <span>Reservasi Meja</span>
+                        </a>
+                        <a 
+                            href="{{ route('pesan.index') }}" 
+                            class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-150 {{ Request::routeIs('pesan.*') ? 'bg-[#C8882A] text-white shadow-md' : 'text-[#D4C9BB] hover:bg-[#FAF7F2]/5 hover:text-white' }}"
+                        >
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                            <span class="flex-1">Pesan Makanan</span>
+                            <span id="cart-badge-count" class="bg-[#C8882A] text-white text-[10px] font-bold px-2 py-0.5 rounded-full border border-white/20" style="display: none;">0</span>
+                        </a>
+                    @endif
+
                     <a 
                         href="{{ route('riwayat') }}" 
                         class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-150 {{ Request::routeIs('riwayat') ? 'bg-[#C8882A] text-white shadow-md' : 'text-[#D4C9BB] hover:bg-[#FAF7F2]/5 hover:text-white' }}"
@@ -83,6 +87,26 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <span>Riwayat Aktivitas</span>
                     </a>
+
+                    @if (Auth::user()->role === 'admin')
+                        <div class="pt-4 mt-4 border-t border-[#4A3728]/50 space-y-1.5">
+                            <p class="px-4 text-[10px] font-bold uppercase tracking-widest text-[#AB9BB0] mb-2">Panel Kitchen / Admin</p>
+                            <a 
+                                href="{{ route('admin.pesanan.index') }}" 
+                                class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-150 {{ Request::routeIs('admin.pesanan.*') ? 'bg-[#C8882A] text-white shadow-md' : 'text-[#D4C9BB] hover:bg-[#FAF7F2]/5 hover:text-white' }}"
+                            >
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                                <span>Kelola Pesanan</span>
+                            </a>
+                            <a 
+                                href="{{ route('admin.reservasi.index') }}" 
+                                class="flex items-center space-x-3 px-4 py-3 rounded-xl text-sm font-semibold transition-all duration-150 {{ Request::routeIs('admin.reservasi.*') ? 'bg-[#C8882A] text-white shadow-md' : 'text-[#D4C9BB] hover:bg-[#FAF7F2]/5 hover:text-white' }}"
+                            >
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                                <span>Reservasi & Meja</span>
+                            </a>
+                        </div>
+                    @endif
                 </nav>
             </div>
 

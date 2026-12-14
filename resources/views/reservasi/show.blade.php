@@ -2,7 +2,9 @@
     <!-- Header -->
     <div class="flex items-center space-x-3 pb-6 border-b border-[#E8E0D5]">
         <a href="{{ route('riwayat') }}" class="p-2 bg-white border border-[#E8E0D5] rounded-xl text-[#7A6A58] hover:text-[#C8882A] transition-colors shadow-sm">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
         </a>
         <div>
             <h1 class="font-serif text-2xl font-black text-[#1A1A1A]">Detail Reservasi #{{ $reservasi->id }}</h1>
@@ -13,7 +15,7 @@
     <!-- Ticket Card -->
     <div class="mt-8 max-w-2xl mx-auto">
         <div class="bg-white rounded-3xl border border-[#E8E0D5] overflow-hidden shadow-lg relative">
-            
+
             <!-- Top branding banner -->
             <div class="bg-[#1A1A1A] text-white p-6 text-center border-b border-[#C8882A]/30">
                 <h2 class="font-serif text-xl font-bold tracking-widest text-[#C8882A]">LUMIÈRE DINING</h2>
@@ -25,7 +27,7 @@
             <div class="absolute top-[4.5rem] -right-3 w-6 h-6 bg-[#FAF7F2] rounded-full border border-[#E8E0D5]"></div>
 
             <div class="p-8 space-y-8 font-body">
-                
+
                 <!-- Status Badge -->
                 <div class="flex justify-between items-center pb-4 border-b border-[#F5F1EB]">
                     <span class="text-xs uppercase tracking-wider text-[#7A6A58] font-semibold">Status Tiket</span>
@@ -70,10 +72,10 @@
 
                 <!-- Textarea / Notes -->
                 @if ($reservasi->catatan)
-                    <div class="p-4 bg-[#FAF7F2] rounded-2xl border border-[#E8E0D5]">
-                        <span class="block text-[10px] uppercase tracking-wider text-[#7A6A58] font-bold">Catatan Kunjungan</span>
-                        <p class="text-xs text-[#4A3728] mt-1 leading-relaxed italic">"{{ $reservasi->catatan }}"</p>
-                    </div>
+                <div class="p-4 bg-[#FAF7F2] rounded-2xl border border-[#E8E0D5]">
+                    <span class="block text-[10px] uppercase tracking-wider text-[#7A6A58] font-bold">Catatan Kunjungan</span>
+                    <p class="text-xs text-[#4A3728] mt-1 leading-relaxed italic">"{{ $reservasi->catatan }}"</p>
+                </div>
                 @endif
 
                 <!-- Deposit Detail -->
@@ -87,18 +89,26 @@
 
                 <!-- Actions / Cancel form -->
                 @if ($reservasi->status !== 'dibatalkan' && $reservasi->status !== 'selesai')
-                    <div class="pt-8 flex flex-col sm:flex-row gap-3">
-                        <form action="{{ route('reservasi.destroy', $reservasi->id) }}" method="POST" class="w-full" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan reservasi meja ini?');">
-                            @csrf
-                            @method('DELETE')
-                            <x-button type="submit" variant="danger" class="w-full">
-                                Batalkan Reservasi Meja
-                            </x-button>
-                        </form>
-                    </div>
+                <div class="pt-8 flex flex-col sm:flex-row gap-3">
+                    <form action="{{ route('reservasi.destroy', $reservasi->id) }}" method="POST" class="w-full" onsubmit="return confirm('Apakah Anda yakin ingin membatalkan reservasi meja ini?');">
+                        @csrf
+                        @method('DELETE')
+                        <x-button type="submit" variant="danger" class="w-full">
+                            Batalkan Reservasi Meja
+                        </x-button>
+                    </form>
+                </div>
                 @endif
 
             </div>
         </div>
     </div>
+
+    @if (!in_array($reservasi->status, ['selesai', 'dibatalkan']))
+    <script>
+        setTimeout(function() {
+            window.location.reload();
+        }, 5000);
+    </script>
+    @endif
 </x-app-layout>

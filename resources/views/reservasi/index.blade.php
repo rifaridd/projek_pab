@@ -1,6 +1,13 @@
 <x-app-layout>
+    @php
+        $today = \Carbon\Carbon::now('Asia/Jakarta');
+    @endphp
+
     <div x-data="{
-        tanggal: '2026-05-15',
+        bulanNames: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+        selectedYear: {{ $today->year }},
+        selectedMonth: {{ $today->month }},
+        tanggal: '{{ $today->format('Y-m-d') }}',
         jam: '18:00',
         mejaId: '',
         mejaNomor: '',
@@ -8,6 +15,45 @@
         mejaKapasitas: 0,
         jumlahTamu: 2,
         catatan: '',
+        get daysInMonth() {
+            return new Date(this.selectedYear, this.selectedMonth, 0).getDate();
+        },
+        get firstDayOfWeek() {
+            return new Date(this.selectedYear, this.selectedMonth - 1, 1).getDay();
+        },
+        formatDate(day) {
+            return this.selectedYear + '-' + String(this.selectedMonth).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+        },
+        selectDate(day) {
+            this.tanggal = this.formatDate(day);
+        },
+        prevMonth() {
+            if (this.selectedMonth === 1) {
+                if (this.selectedYear > 2026) {
+                    this.selectedMonth = 12;
+                    this.selectedYear--;
+                }
+            } else {
+                this.selectedMonth--;
+            }
+            this.syncTanggalOnMonthChange();
+        },
+        nextMonth() {
+            if (this.selectedMonth === 12) {
+                if (this.selectedYear < 2030) {
+                    this.selectedMonth = 1;
+                    this.selectedYear++;
+                }
+            } else {
+                this.selectedMonth++;
+            }
+            this.syncTanggalOnMonthChange();
+        },
+        syncTanggalOnMonthChange() {
+            const currentDay = parseInt(this.tanggal.split('-')[2]) || 1;
+            const validDay = Math.min(currentDay, this.daysInMonth);
+            this.tanggal = this.formatDate(validDay);
+        },
         selectMeja(id, nomor, area, kapasitas) {
             this.mejaId = id;
             this.mejaNomor = nomor;
@@ -33,12 +79,42 @@
             <!-- Left Form Area (2/3 width) -->
             <div class="lg:col-span-2 space-y-8">
                 
-                <!-- 1. Pilih Tanggal (Custom Calendar May 2026) -->
+                <!-- 1. Pilih Tanggal (Kalender Dinamis Semua Bulan & Tahun) -->
                 <x-card class="space-y-4">
                     <x-slot:headerSlot>
-                        <div class="flex items-center justify-between">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <h3 class="text-lg font-bold font-serif text-[#1A1A1A]">1. Pilih Tanggal</h3>
-                            <span class="text-xs font-mono font-bold text-[#C8882A] bg-[#FEF6EB] px-3 py-1 rounded-full border border-[#fce4c4]">Mei 2026</span>
+                            
+                            <!-- Selector Bulan & Tahun -->
+                            <div class="flex items-center space-x-2">
+                                <button type="button" @click="prevMonth()" class="p-1.5 rounded-lg bg-[#FAF7F2] border border-[#E8E0D5] text-[#4A3728] hover:border-[#C8882A] hover:text-[#C8882A] transition-colors" title="Bulan Sebelumnya">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+                                </button>
+
+                                <select 
+                                    x-model.number="selectedMonth" 
+                                    @change="syncTanggalOnMonthChange()"
+                                    class="text-xs font-mono font-bold text-[#C8882A] bg-[#FEF6EB] pl-3 pr-7 py-1.5 rounded-xl border border-[#fce4c4] focus:outline-none focus:ring-2 focus:ring-[#C8882A]/30 focus:border-[#C8882A] cursor-pointer"
+                                >
+                                    <template x-for="(namaBulan, index) in bulanNames" :key="index">
+                                        <option :value="index + 1" x-text="namaBulan" :selected="selectedMonth === (index + 1)"></option>
+                                    </template>
+                                </select>
+
+                                <select 
+                                    x-model.number="selectedYear" 
+                                    @change="syncTanggalOnMonthChange()"
+                                    class="text-xs font-mono font-bold text-[#C8882A] bg-[#FEF6EB] pl-3 pr-7 py-1.5 rounded-xl border border-[#fce4c4] focus:outline-none focus:ring-2 focus:ring-[#C8882A]/30 focus:border-[#C8882A] cursor-pointer"
+                                >
+                                    @for ($y = 2026; $y <= 2030; $y++)
+                                        <option value="{{ $y }}">{{ $y }}</option>
+                                    @endfor
+                                </select>
+
+                                <button type="button" @click="nextMonth()" class="p-1.5 rounded-lg bg-[#FAF7F2] border border-[#E8E0D5] text-[#4A3728] hover:border-[#C8882A] hover:text-[#C8882A] transition-colors" title="Bulan Berikutnya">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                                </button>
+                            </div>
                         </div>
                     </x-slot:headerSlot>
 
@@ -48,20 +124,20 @@
                             <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
                         </div>
                         
-                        <!-- May 2026 Grid: 1st is Friday. Sun-Thu empty. -->
+                        <!-- Dynamic Calendar Grid -->
                         <div class="grid grid-cols-7 gap-2">
-                            <!-- Empty days from previous month (Sunday to Thursday = 5 days) -->
-                            <template x-for="i in 5">
+                            <!-- Empty offset days before the 1st of the selected month -->
+                            <template x-for="blank in firstDayOfWeek" :key="'blank-' + blank">
                                 <div class="h-10"></div>
                             </template>
                             
-                            <!-- Days 1 to 31 -->
-                            <template x-for="day in 31">
+                            <!-- Days 1 to daysInMonth -->
+                            <template x-for="day in daysInMonth" :key="'day-' + selectedYear + '-' + selectedMonth + '-' + day">
                                 <button 
                                     type="button"
-                                    @click="tanggal = '2026-05-' + String(day).padStart(2, '0')"
+                                    @click="selectDate(day)"
                                     class="h-10 w-full rounded-xl text-xs font-semibold font-mono flex items-center justify-center border transition-all duration-150"
-                                    :class="tanggal === '2026-05-' + String(day).padStart(2, '0') 
+                                    :class="tanggal === formatDate(day)
                                         ? 'bg-[#C8882A] text-white border-[#C8882A] shadow-md scale-105' 
                                         : 'bg-[#FAF7F2] text-[#1A1A1A] border-[#E8E0D5] hover:border-[#C8882A] hover:bg-white'"
                                 >
@@ -184,10 +260,9 @@
                         </div>
 
                         <!-- Area Terrace -->
-<!-- Area Terrace -->
-<div class="space-y-3">
-    <h4 class="text-xs uppercase tracking-wider font-bold text-[#7A6A58]">Area Terrace</h4>
-    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                        <div class="space-y-3">
+                            <h4 class="text-xs uppercase tracking-wider font-bold text-[#7A6A58]">Area Terrace</h4>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
                                 @foreach ($mejas->where('area', 'terrace') as $meja)
                                     <button 
                                         type="button"

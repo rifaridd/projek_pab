@@ -18,10 +18,40 @@
     <!-- Content Grid -->
     <div class="mt-8 space-y-8">
         
-        <!-- Hero Section: Upcoming Reservasi -->
-        @if ($upcomingReservasi)
+        <!-- Hero Section -->
+        @if (Auth::user()->role === 'admin')
+            <!-- Hero Banner Khusus Admin / Kitchen -->
+            <div class="bg-gradient-to-r from-[#1A1A1A] to-[#4A3728] text-white rounded-2xl p-6 md:p-8 relative overflow-hidden border border-[#C8882A]/30 shadow-lg">
+                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div class="space-y-3 max-w-xl">
+                        <x-badge variant="warning" class="bg-[#C8882A]/20 text-[#C8882A] border-[#C8882A]/30">
+                            Panel Operasional Restoran
+                        </x-badge>
+                        <h2 class="font-serif text-2xl md:text-3xl font-bold tracking-wide">
+                            Ringkasan Dapur & Layanan Meja
+                        </h2>
+                        <p class="text-sm text-[#D4C9BB] leading-relaxed">
+                            Saat ini tersedia <strong class="text-white">{{ $mejaTersedia }} dari {{ $totalMeja }} meja</strong> untuk tamu baru, dengan <strong class="text-[#C8882A]">{{ $pesananAktif }} pesanan aktif</strong> yang perlu diproses atau disajikan.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-3">
+                        <a href="{{ route('admin.pesanan.index') }}">
+                            <x-button variant="primary" size="md">
+                                Kelola Pesanan ({{ $pesananAktif }}) →
+                            </x-button>
+                        </a>
+                        <a href="{{ route('admin.reservasi.index') }}">
+                            <x-button variant="secondary" size="md">
+                                Kelola Meja
+                            </x-button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        @elseif ($upcomingReservasi)
+            <!-- Hero Section: Upcoming Reservasi Customer -->
             <div class="bg-[#1A1A1A] text-white rounded-2xl p-6 md:p-8 relative overflow-hidden border border-[#C8882A]/30 shadow-lg">
-                <!-- Background Gold Accent -->
                 <div class="absolute right-0 top-0 bottom-0 w-1/3 bg-gradient-to-l from-[#C8882A]/10 to-transparent pointer-events-none"></div>
                 
                 <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -62,7 +92,7 @@
                 </div>
             </div>
         @else
-            <!-- Hero CTA: No Reservations -->
+            <!-- Hero CTA: No Reservations Customer -->
             <div class="bg-gradient-to-r from-[#1A1A1A] to-[#4A3728] text-white rounded-2xl p-6 md:p-8 relative overflow-hidden border border-[#C8882A]/30 shadow-lg">
                 <div class="relative z-10 space-y-4 max-w-lg">
                     <x-badge variant="info" class="bg-[#3B82F6]/20 text-[#3B82F6] border-[#3B82F6]/30">Lumière Dining</x-badge>
@@ -122,7 +152,6 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
                     @foreach ($menuPopuler as $menu)
                         <div class="bg-white border border-[#E8E0D5] rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between transition-transform duration-200 hover:-translate-y-1">
-                            <!-- Image placeholder with elegant gradient -->
                             <div class="h-32 bg-gradient-to-tr from-[#1A1A1A] to-[#4A3728] relative flex items-center justify-center p-4">
                                 <span class="text-center font-serif text-white/90 text-sm font-semibold tracking-wide">{{ $menu->nama_menu }}</span>
                                 <span class="absolute top-2 right-2 bg-[#C8882A] text-white text-[9px] font-bold px-2 py-0.5 rounded-full">POPULER</span>
@@ -135,7 +164,11 @@
                                 </div>
                                 <div class="flex items-center justify-between pt-2 border-t border-[#F5F1EB]">
                                     <span class="font-semibold text-xs font-mono text-[#C8882A]">Rp{{ number_format($menu->harga, 0, ',', '.') }}</span>
-                                    <a href="{{ route('pesan.index') }}" class="text-[11px] font-semibold text-[#1A1A1A] hover:text-[#C8882A] underline">Pesan</a>
+                                    @if (Auth::user()->role !== 'admin')
+                                        <a href="{{ route('pesan.index') }}" class="text-[11px] font-semibold text-[#1A1A1A] hover:text-[#C8882A] underline">Pesan</a>
+                                    @else
+                                        <span class="text-[10px] text-[#7A6A58]">Stok: {{ $menu->stok }}</span>
+                                    @endif
                                 </div>
                             </div>
                         </div>
@@ -145,7 +178,10 @@
 
             <!-- Activity Logs Section (1/3 width) -->
             <div class="space-y-4">
-                <h3 class="font-serif text-xl font-bold text-[#1A1A1A]">Aktivitas Terakhir</h3>
+                <div class="flex items-center justify-between">
+                    <h3 class="font-serif text-xl font-bold text-[#1A1A1A]">Aktivitas Terakhir</h3>
+                    <a href="{{ route('riwayat') }}" class="text-xs font-semibold text-[#C8882A] hover:underline">Lihat Semua →</a>
+                </div>
                 
                 <x-card class="p-4">
                     @if ($riwayatSingkat->isEmpty())
@@ -156,12 +192,11 @@
                         <ul class="space-y-4">
                             @foreach ($riwayatSingkat as $log)
                                 <li class="flex items-start space-x-3 text-xs">
-                                    <!-- Activity specific icon indicator -->
                                     <div class="p-1.5 rounded-lg mt-0.5
                                         @if($log->aksi == 'Login') bg-[#ECF3FE] text-[#3B82F6] 
                                         @elseif($log->aksi == 'Registrasi') bg-[#EAF7F1] text-[#4CAF82] 
-                                        @elseif($log->aksi == 'Reservasi Meja') bg-[#FEF6EB] text-[#C8882A] 
-                                        @elseif($log->aksi == 'Pemesanan Makanan') bg-[#EAF7F1] text-[#4CAF82] 
+                                        @elseif(str_contains($log->aksi, 'Reservasi') || str_contains($log->aksi, 'Meja')) bg-[#FEF6EB] text-[#C8882A] 
+                                        @elseif(str_contains($log->aksi, 'Pesanan')) bg-[#EAF7F1] text-[#4CAF82] 
                                         @else bg-[#FDF1F1] text-[#E95252] @endif">
                                         
                                         @if($log->aksi == 'Login')

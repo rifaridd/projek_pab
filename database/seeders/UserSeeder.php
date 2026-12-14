@@ -8,17 +8,28 @@ use Illuminate\Support\Facades\Hash;
 
 class UserSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        // Seed default User untuk akun tamu / pengujian
-        User::create([
-            'nama' => 'Lumiere Guest',
-            'email' => 'guest@lumiere.com',
-            'no_hp' => '081234567890',
-            'password' => Hash::make('password'),
-        ]);
+        // Akun Customer / Guest
+        User::updateOrCreate(
+            ['email' => 'guest@lumiere.com'],
+            [
+                'nama' => 'Lumiere Guest',
+                'no_hp' => '081234567890',
+                'password' => Hash::make('password'),
+                'role' => 'customer',
+            ]
+        );
+
+        // Akun Admin / Kitchen
+        User::updateOrCreate(
+            ['email' => 'admin@lumiere.com'],
+            [
+                'nama' => 'Admin Kitchen',
+                'no_hp' => '081299998888',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+            ]
+        );
     }
 }

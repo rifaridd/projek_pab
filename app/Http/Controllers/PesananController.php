@@ -124,4 +124,51 @@ class PesananController extends Controller
         $pesanan = Pesanan::with('pesananItems.menu')->where('user_id', Auth::id())->findOrFail($id);
         return view('pesan.show', compact('pesanan'));
     }
+
+    // ==========================================
+    // METHOD KHUSUS ADMIN / KITCHEN
+    // ==========================================
+    public function adminIndex()
+    {
+        if (Auth::user()->role !== 'admin') {
+            abort(403, 'Akses ditolak. Halaman ini khusus Admin / Kitchen.');
+        }
+
+        $pesanans = Pesanan::with(['user', 'pesananItems.menu'])
+            ->latest()
+            ->get();
+
+        return view('admin.pesanan', compact('pesanans'));
+    }
+
+    public function updateStatus(Request $request, $id)
+    {
+        if (Auth::user()->role !== 'admin') {
+            abort(403, 'Akses ditolak.');
+        }
+
+        $request->validate([
+            'status' => 'required|in:diproses,dikirim,selesai,dibatalkan',
+        ]);
+
+        $pesanan = Pesanan::findOrFail($id);
+        $pesanan->update([
+            'status' => $request->status,
+        ]);
+
+        $labelStatus = match ($request->status) {
+            'dikirim' => $pesanan->tipe === 'delivery' ? 'Dikirim Kurir' : 'Disajikan ke Meja',
+            'selesai' => 'Selesai',
+            'dibatalkan' => 'Dibatalkan',
+            default => 'Diproses',
+        };
+
+        AuditLog::create([
+            'user_id' => Auth::id(),
+            'aksi' => 'Update Status Pesanan',
+            'keterangan' => 'Admin mengubah status pesanan #' . $pesanan->id . ' menjadi ' . $labelStatus,
+        ]);
+
+        return back()->with('success', 'Status pesanan #' . $pesanan->id . ' berhasil diperbarui menjadi ' . $labelStatus . '!');
+    }
 }

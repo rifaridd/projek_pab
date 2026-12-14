@@ -28,17 +28,29 @@ Route::middleware('auth')->group(function () {
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Reservasi Meja
+    // Reservasi Meja (Customer)
     Route::get('/reservasi', [ReservasiController::class, 'index'])->name('reservasi.index');
     Route::post('/reservasi', [ReservasiController::class, 'store'])->name('reservasi.store');
     Route::get('/reservasi/{id}', [ReservasiController::class, 'show'])->name('reservasi.show');
     Route::delete('/reservasi/{id}', [ReservasiController::class, 'destroy'])->name('reservasi.destroy');
 
-    // Pemesanan Makanan
+    // Pemesanan Makanan (Customer)
     Route::get('/pesan', [PesananController::class, 'index'])->name('pesan.index');
     Route::post('/pesan', [PesananController::class, 'store'])->name('pesan.store');
     Route::get('/pesan/{id}', [PesananController::class, 'show'])->name('pesan.show');
 
     // Riwayat Aktivitas
     Route::get('/riwayat', [RiwayatController::class, 'index'])->name('riwayat');
+
+    // ==========================================
+    // ROUTE KHUSUS ADMIN / KITCHEN
+    // ==========================================
+    // 1. Kelola Pesanan Makanan
+    Route::get('/admin/pesanan', [PesananController::class, 'adminIndex'])->name('admin.pesanan.index');
+    Route::patch('/admin/pesanan/{id}/status', [PesananController::class, 'updateStatus'])->name('admin.pesanan.status');
+
+    // 2. Kelola Reservasi & Status Meja
+    Route::get('/admin/reservasi', [ReservasiController::class, 'adminIndex'])->name('admin.reservasi.index');
+    Route::patch('/admin/reservasi/{id}/status', [ReservasiController::class, 'updateStatus'])->name('admin.reservasi.status');
+    Route::patch('/admin/meja/{id}/status', [ReservasiController::class, 'updateMejaStatus'])->name('admin.meja.status');
 });

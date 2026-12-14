@@ -56,7 +56,7 @@
                                     2
                                 </span>
                                 <div class="text-left md:text-center">
-                                    <p class="font-bold" :class="'{{ in_array($pesanan->status, ['dikirim', 'selesai']) }}' ? 'text-[#1A1A1A]' : ''">
+                                    <p class="font-bold {{ in_array($pesanan->status, ['dikirim', 'selesai']) ? 'text-[#1A1A1A]' : '' }}">
                                         {{ $pesanan->tipe === 'delivery' ? 'Pengiriman' : 'Disajikan' }}
                                     </p>
                                     <p class="text-[10px] text-[#AB9BB0] mt-0.5">
@@ -74,7 +74,7 @@
                                     3
                                 </span>
                                 <div class="text-left md:text-center">
-                                    <p class="font-bold" :class="'{{ $pesanan->status === 'selesai' }}' ? 'text-[#4CAF82]' : ''">Selesai</p>
+                                    <p class="font-bold {{ $pesanan->status === 'selesai' ? 'text-[#4CAF82]' : '' }}">Selesai</p>
                                     <p class="text-[10px] text-[#AB9BB0] mt-0.5">Pesanan telah diselesaikan</p>
                                 </div>
                             </div>
@@ -184,4 +184,12 @@
         </div>
 
     </div>
+
+    @if (!in_array($pesanan->status, ['selesai', 'dibatalkan']))
+        <script>
+            setTimeout(function() {
+                window.location.reload();
+            }, 5000);
+        </script>
+    @endif
 </x-app-layout>
