@@ -7,17 +7,9 @@ use App\Http\Controllers\Api\MejaController;
 use App\Http\Controllers\Api\MenuController;
 use App\Http\Controllers\Api\PesananController;
 use App\Http\Controllers\Api\PesananItemController;
-use App\Http\Controllers\Api\UserController; 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "api" middleware group. Make something great!
-|
-*/
+use App\Http\Controllers\Api\UserController;
+use App\Http\Resources\PostResource;
+use App\Models\AuditLog;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -26,6 +18,26 @@ Route::get('/user', function (Request $request) {
 // --------------------------------------------------------------------------
 // API Routes untuk Proyek Restoran Lumière (Versi 1)
 // --------------------------------------------------------------------------
+
+// Autentikasi (Login / Register / Logout)
+Route::post('/v1/login', [UserController::class, 'login']);
+Route::post('/v1/register', [UserController::class, 'register']);
+Route::post('/v1/logout', [UserController::class, 'logout']);
+
+// Audit Logs (Aktivitas Terakhir Dashboard)
+Route::get('/v1/audit-logs', function (Request $request) {
+    $query = AuditLog::orderBy('timestamp', 'desc');
+
+    if ($request->filled('user_id')) {
+        $query->where('user_id', $request->user_id);
+    }
+
+    if ($request->filled('limit')) {
+        $query->take((int) $request->limit);
+    }
+
+    return new PostResource(true, 'List Data Audit Log', $query->get());
+});
 
 // 1. Endpoint Meja Restoran
 Route::apiResource('/v1/mejas', MejaController::class);
@@ -43,4 +55,4 @@ Route::apiResource('/v1/pesanans', PesananController::class);
 Route::apiResource('/v1/pesanan-items', PesananItemController::class);
 
 // 6. Endpoint User / Pengguna
-Route::apiResource('/v1/users', UserController::class); 
+Route::apiResource('/v1/users', UserController::class);

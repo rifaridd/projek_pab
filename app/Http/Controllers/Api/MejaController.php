@@ -3,49 +3,45 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\Meja;
 use App\Http\Resources\PostResource;
+use App\Models\AuditLog;
+use App\Models\Meja;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 class MejaController extends Controller
 {
-    /**
-     * Menampilkan semua data meja
-     */
     public function index()
     {
-        $mejas = Meja::all();
+        $mejas = Meja::orderBy('nomor_meja')->get();
         return new PostResource(true, 'List Data Meja', $mejas);
     }
 
-    /**
-     * Menyimpan data meja baru
-     */
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'nomor_meja' => 'required|string',
-            'kapasitas'  => 'required|integer',
-            'status'     => 'required|string',
+            'nomor_meja' => 'required|integer',
+            'kapasitas'  => 'required|integer|min:1',
+            'area'       => 'required|in:indoor,outdoor,terrace',
+            'status'     => 'nullable|in:tersedia,terisi,maintenance',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Validasi Gagal',
-                'data'    => $validator->errors()
+                'data'    => $validator->errors(),
             ], 422);
         }
 
-        $meja = Meja::create($request->all());
+        $data = $request->only(['nomor_meja', 'kapasitas', 'area', 'status']);
+        $data['status'] = $data['status'] ?? 'tersedia';
+
+        $meja = Meja::create($data);
 
         return new PostResource(true, 'Data Meja Berhasil Disimpan', $meja);
     }
 
-    /**
-     * Menampilkan detail meja berdasarkan ID
-     */
     public function show(int $id)
     {
         $meja = Meja::find($id);
@@ -54,16 +50,13 @@ class MejaController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Data Meja Tidak Ditemukan',
-                'data'    => null
+                'data'    => null,
             ], 404);
         }
 
         return new PostResource(true, 'Detail Data Meja', $meja);
     }
 
-    /**
-     * Mengubah data meja
-     */
     public function update(Request $request, int $id)
     {
         $meja = Meja::find($id);
@@ -72,32 +65,38 @@ class MejaController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Data Meja Tidak Ditemukan',
-                'data'    => null
+                'data'    => null,
             ], 404);
         }
 
         $validator = Validator::make($request->all(), [
-            'nomor_meja' => 'required|string',
-            'kapasitas'  => 'required|integer',
-            'status'     => 'required|string',
+            'nomor_meja' => 'sometimes|required|integer',
+            'kapasitas'  => 'sometimes|required|integer|min:1',
+            'area'       => 'sometimes|required|in:indoor,outdoor,terrace',
+            'status'     => 'sometimes|required|in:tersedia,terisi,maintenance',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
                 'success' => false,
                 'message' => 'Validasi Gagal',
-                'data'    => $validator->errors()
+                'data'    => $validator->errors(),
             ], 422);
         }
 
-        $meja->update($request->all());
+        $meja->update($request->only(['nomor_meja', 'kapasitas', 'area', 'status']));
+
+        if ($request->filled('actor_id') && $request->filled('status')) {
+            AuditLog::create([
+                'user_id'    => $request->actor_id,
+                'aksi'       => 'Update Status Meja',
+                'keterangan' => 'Admin mengubah status Meja #' . $meja->nomor_meja . ' menjadi ' . strtoupper($meja->status),
+            ]);
+        }
 
         return new PostResource(true, 'Data Meja Berhasil Diubah', $meja);
     }
 
-    /**
-     * Menghapus data meja
-     */
     public function destroy(int $id)
     {
         $meja = Meja::find($id);
@@ -106,7 +105,7 @@ class MejaController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Data Meja Tidak Ditemukan',
-                'data'    => null
+                'data'    => null,
             ], 404);
         }
 
